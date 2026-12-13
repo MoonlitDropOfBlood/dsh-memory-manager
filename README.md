@@ -56,7 +56,7 @@ dsh plugin --profile web add https://github.com/MoonlitDropOfBlood/dsh-memory-ma
 
 ### 宿主兼容性
 
-支持 **DSH 0.1.0-rc.7 ~ 0.2.x**（`engines.dsh: ^0.1.0-rc.7 || ^0.2.0-rc.1`，已在本机 0.2.0-rc.1 与 0.2.2-rc.1 宿主端到端验证）。DSH 0.2.0 起宿主会在启动时按 `peerDependencies` 的 `@deepseek-ai/dsh*` 声明做兼容预检，范围不满足的 bundle 会被静默跳过——如果升级宿主后插件消失，先确认版本声明覆盖了新宿主，再跑 `npm run e2e`（对真实安装验证闸门、Host 激活、CRUD、TypertRegistry 与 client bundle）。
+支持 **DSH 0.1.0-rc.7 ~ 0.3.x**（`engines.dsh: ^0.1.0-rc.7 || ^0.2.0-rc.1 || ^0.3.0-rc.1`，已在本机 0.2.0-rc.1、0.2.2-rc.1 与 0.3.0-rc.1 宿主端到端验证）。DSH 0.2.0 起宿主会在启动时按 `peerDependencies` 的 `@deepseek-ai/dsh*` 声明做兼容预检，范围不满足的 bundle 会被静默跳过——如果升级宿主后插件消失，先确认版本声明覆盖了新宿主，再跑 `npm run e2e`（对真实安装验证闸门、Host 激活、CRUD、TypertRegistry 与 client bundle）。
 
 DSH 0.2.2 起设置壳把导航图标改为从 `settings.section.icon` 槽按行 id 取（`settings.section` 本身仍只投影 id/order/label），本插件已原生注册侧栏 brain 图标；0.2.1 及更早的宿主没有该槽，继续走 CSS 兜底路径，两条路径互斥、不会同时渲染。
 
