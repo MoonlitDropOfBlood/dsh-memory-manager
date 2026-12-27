@@ -154,6 +154,33 @@ function toItem(entry) {
   };
 }
 
+/**
+ * The main directory of one registered Workspace.
+ *
+ * DSH 0.3 exposes it as the `path` getter. DSH 0.4 removed `path` and resolves
+ * it through the environment registry
+ * (`registry.environments.mainDirectory(workspace.defaultEnvironmentId)`),
+ * which throws for an unknown environment id. A workspace whose directory
+ * cannot be resolved yields null and the caller skips it.
+ *
+ * @param {any} registry - the `workspaceRegistry` service.
+ * @param {any} workspace - one entry of `registry.list()`.
+ * @returns {string|null} the main directory, or null.
+ */
+function workspaceDirectory(registry, workspace) {
+  if (!workspace || typeof workspace !== "object") return null;
+  const legacy = workspace.path || workspace.cwd;
+  if (typeof legacy === "string" && legacy.length > 0) return legacy;
+  const environments = registry ? registry.environments : undefined;
+  if (!environments || typeof environments.mainDirectory !== "function") return null;
+  try {
+    const directory = environments.mainDirectory(workspace.defaultEnvironmentId);
+    return typeof directory === "string" && directory.length > 0 ? directory : null;
+  } catch {
+    return null;
+  }
+}
+
 export class MemoryService extends TypertRemoteService {
   static inject = ["workspaceRegistry"];
 
@@ -819,11 +846,9 @@ export class MemoryService extends TypertRemoteService {
     try {
       return registry
         .list()
-        .map((ws) => {
-          const path = ws && (ws.path || ws.cwd);
-          if (typeof path !== "string" || path.length === 0) return null;
-          return path.replace(/[\\/]+$/, "").split(/[\\/]/).pop();
-        })
+        .map((ws) => workspaceDirectory(registry, ws))
+        .filter((path) => typeof path === "string" && path.length > 0)
+        .map((path) => path.replace(/[\\/]+$/, "").split(/[\\/]/).pop())
         .filter(Boolean)
         .map((label) => sanitizeSegment(label, ""))
         .filter(Boolean);
